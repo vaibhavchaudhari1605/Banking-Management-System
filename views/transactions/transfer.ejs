@@ -1,0 +1,85 @@
+<%- include('../partials/header') %>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-success text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-arrow-left-right me-2"></i>Execute Atomic Fund Transfer</h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-shield-check text-success me-1"></i>
+                    Transactions are atomic and backed by MySQL pessimistic row-level locking (<code>FOR UPDATE</code>) to guarantee consistency without race conditions or deadlocks.
+                </p>
+
+                <% if (error) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <% if (typeof success !== 'undefined' && success) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i><%= success %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <% if (accounts.length < 2) { %>
+                    <div class="alert alert-warning">
+                        <strong>Insufficient Accounts:</strong> You need at least 2 bank accounts to execute a transfer.
+                        <div class="mt-2">
+                            <a href="/accounts/add" class="btn btn-sm btn-outline-dark">Create another account</a>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <form action="/transactions/transfer" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Source Account (Debit from) <span class="text-danger">*</span></label>
+                            <select name="from_account" id="from_account" class="form-select" required>
+                                <option value="">-- Select Debited Account --</option>
+                                <% accounts.forEach(a => { %>
+                                    <option value="<%= a.account_number %>">
+                                        #<%= a.account_number %> &bull; <%= a.customer_name %> &bull; Available: ₹<%= parseFloat(a.balance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                                    </option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Destination Account (Credit to) <span class="text-danger">*</span></label>
+                            <select name="to_account" id="to_account" class="form-select" required>
+                                <option value="">-- Select Credited Account --</option>
+                                <% accounts.forEach(a => { %>
+                                    <option value="<%= a.account_number %>">
+                                        #<%= a.account_number %> &bull; <%= a.customer_name %>
+                                    </option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Transfer Amount (₹) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" step="0.01" min="0.01" name="amount" class="form-control" placeholder="5000.00" required>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-2 border-top">
+                            <a href="/accounts" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success px-4 fw-semibold">
+                                <i class="bi bi-send-check me-1"></i> Authorize Transfer
+                            </button>
+                        </div>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

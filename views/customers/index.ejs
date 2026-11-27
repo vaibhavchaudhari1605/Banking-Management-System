@@ -1,0 +1,72 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-people text-primary me-2"></i>Customer Directory</h2>
+        <p class="text-muted mb-0">View registered customers, their contact details, and banking relationships</p>
+    </div>
+    <div class="mt-2 mt-md-0">
+        <a href="/customers/add" class="btn btn-primary"><i class="bi bi-person-plus-fill me-1"></i> Register New Customer</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0 fw-semibold">All Customers</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Customer ID</th>
+                    <th>Full Name</th>
+                    <th>Email Address</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Accounts</th>
+                    <th>Total Holdings</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (customers.length === 0) { %>
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-people fs-2 d-block mb-2 text-secondary"></i>
+                            No customers registered yet. <br>
+                            <a href="/customers/add" class="btn btn-sm btn-primary mt-2">Register first customer</a>
+                        </td>
+                    </tr>
+                <% } else { %>
+                    <% customers.forEach(c => { %>
+                        <tr>
+                            <td><span class="badge bg-light text-dark border">#<%= c.customer_id %></span></td>
+                            <td><strong class="text-dark"><%= c.first_name %> <%= c.last_name %></strong></td>
+                            <td><a href="mailto:<%= c.email %>" class="text-decoration-none"><%= c.email %></a></td>
+                            <td><%= c.phone %></td>
+                            <td class="text-muted small"><%= c.address || 'N/A' %></td>
+                            <td>
+                                <span class="badge bg-secondary"><%= c.total_accounts %> account(s)</span>
+                            </td>
+                            <td>
+                                <span class="fw-bold text-success">₹<%= parseFloat(c.total_balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span>
+                            </td>
+                            <td class="text-end">
+                                <a href="/accounts/add?customer_id=<%= c.customer_id %>" class="btn btn-outline-primary btn-sm me-1" title="Open Account for Customer">
+                                    <i class="bi bi-plus-circle"></i> Account
+                                </a>
+                                <form action="/customers/delete/<%= c.customer_id %>" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete customer <%= c.first_name %> <%= c.last_name %>? All accounts and transactions belonging to this customer will be deleted!');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Customer">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

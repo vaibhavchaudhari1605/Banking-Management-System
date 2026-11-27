@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-clock-history text-primary me-2"></i>Transaction Ledger</h2>
+        <p class="text-muted mb-0">Complete historical audit trail of deposits, withdrawals, and account-to-account transfers</p>
+    </div>
+    <div class="mt-2 mt-md-0">
+        <a href="/transactions/transfer" class="btn btn-success"><i class="bi bi-arrow-left-right me-1"></i> New Transfer</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0 fw-semibold">Recent Transactions (Latest 100)</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tx ID</th>
+                    <th>Date & Time</th>
+                    <th>Account #</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (transactions.length === 0) { %>
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-journal-x fs-2 d-block mb-2 text-secondary"></i>
+                            No transaction records recorded yet.
+                        </td>
+                    </tr>
+                <% } else { %>
+                    <% transactions.forEach(tx => { %>
+                        <tr>
+                            <td><span class="badge bg-light text-dark border">#<%= tx.transaction_id %></span></td>
+                            <td class="text-muted small">
+                                <%= new Date(tx.transaction_date).toLocaleString() %>
+                            </td>
+                            <td>
+                                <strong class="font-monospace text-primary">#<%= tx.account_number %></strong>
+                                <span class="badge bg-light text-secondary ms-1 small"><%= tx.account_type %></span>
+                            </td>
+                            <td><%= tx.customer_name %></td>
+                            <td>
+                                <% if (tx.transaction_type === 'Deposit') { %>
+                                    <span class="badge bg-success"><i class="bi bi-arrow-down-left me-1"></i>Deposit</span>
+                                <% } else if (tx.transaction_type === 'Withdrawal') { %>
+                                    <span class="badge bg-danger"><i class="bi bi-arrow-up-right me-1"></i>Withdrawal</span>
+                                <% } else { %>
+                                    <span class="badge bg-info text-dark"><i class="bi bi-arrow-left-right me-1"></i>Transfer</span>
+                                <% } %>
+                            </td>
+                            <td>
+                                <span class="fw-bold <%= tx.transaction_type === 'Withdrawal' ? 'text-danger' : 'text-success' %>">
+                                    <%= tx.transaction_type === 'Withdrawal' ? '-' : '+' %>₹<%= parseFloat(tx.amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                                </span>
+                            </td>
+                            <td>
+                                <span class="text-muted"><%= tx.description || '-' %></span>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

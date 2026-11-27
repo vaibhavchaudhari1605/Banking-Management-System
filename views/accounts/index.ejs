@@ -1,0 +1,130 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-wallet2 text-primary me-2"></i>Accounts Overview</h2>
+        <p class="text-muted mb-0">Manage customer bank accounts, view balances, and open new accounts</p>
+    </div>
+    <div class="mt-2 mt-md-0 d-flex gap-2">
+        <a href="/accounts/add" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Open Account</a>
+        <a href="/transactions/transfer" class="btn btn-success"><i class="bi bi-arrow-left-right me-1"></i> Transfer Money</a>
+    </div>
+</div>
+
+<!-- Account Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 text-uppercase small fw-semibold">Total Accounts</div>
+                        <h3 class="fw-bold mb-0"><%= accounts.length %></h3>
+                    </div>
+                    <i class="bi bi-credit-card-2-front fs-1 text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 text-uppercase small fw-semibold">Total Deposited</div>
+                        <h3 class="fw-bold mb-0">
+                            ₹<%= accounts.reduce((acc, a) => acc + parseFloat(a.balance || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                        </h3>
+                    </div>
+                    <i class="bi bi-cash-stack fs-1 text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-dark text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-white-50 text-uppercase small fw-semibold">Average Balance</div>
+                        <h3 class="fw-bold mb-0">
+                            ₹<%= accounts.length > 0 ? (accounts.reduce((acc, a) => acc + parseFloat(a.balance || 0), 0) / accounts.length).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00' %>
+                        </h3>
+                    </div>
+                    <i class="bi bi-graph-up-arrow fs-1 text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0 fw-semibold">Active Accounts List</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Account #</th>
+                    <th>Customer Name</th>
+                    <th>Branch</th>
+                    <th>Type</th>
+                    <th>Balance</th>
+                    <th>Created On</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (accounts.length === 0) { %>
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                            No accounts found in the system. <br>
+                            <a href="/accounts/add" class="btn btn-sm btn-primary mt-2">Open the first account</a>
+                        </td>
+                    </tr>
+                <% } else { %>
+                    <% accounts.forEach(account => { %>
+                        <tr>
+                            <td>
+                                <span class="fw-bold text-dark font-monospace">#<%= account.account_number %></span>
+                            </td>
+                            <td>
+                                <span class="fw-medium"><%= account.customer_name %></span>
+                            </td>
+                            <td>
+                                <div><%= account.branch_name %></div>
+                                <small class="text-muted"><%= account.branch_city %></small>
+                            </td>
+                            <td>
+                                <% if (account.account_type === 'Savings') { %>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Savings</span>
+                                <% } else if (account.account_type === 'Checking') { %>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Checking</span>
+                                <% } else { %>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Fixed Deposit</span>
+                                <% } %>
+                            </td>
+                            <td>
+                                <span class="fw-bold text-success fs-6">₹<%= parseFloat(account.balance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span>
+                            </td>
+                            <td class="text-muted small">
+                                <%= new Date(account.created_at).toLocaleDateString() %>
+                            </td>
+                            <td class="text-end">
+                                <form action="/accounts/delete/<%= account.account_number %>" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete Account #<%= account.account_number %>? This will delete all associated transactions.');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Account">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

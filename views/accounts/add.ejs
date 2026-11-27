@@ -1,0 +1,83 @@
+<%- include('../partials/header') %>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-wallet-fill me-2"></i>Open New Bank Account</h5>
+            </div>
+            <div class="card-body p-4">
+                <% if (error) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-circle-fill me-2"></i><%= error %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <% if (customers.length === 0) { %>
+                    <div class="alert alert-warning">
+                        <strong>No Customers Found:</strong> Please <a href="/customers/add" class="alert-link">register a customer</a> before opening an account.
+                    </div>
+                <% } else { %>
+                    <form action="/accounts/add" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Customer <span class="text-danger">*</span></label>
+                            <select name="customer_id" class="form-select" required>
+                                <option value="">-- Choose Existing Customer --</option>
+                                <% customers.forEach(c => { %>
+                                    <option value="<%= c.customer_id %>" <%= (typeof selectedCustomerId !== 'undefined' && Number(selectedCustomerId) === c.customer_id) ? 'selected' : '' %>>
+                                        <%= c.first_name %> <%= c.last_name %> (<%= c.email %>)
+                                    </option>
+                                <% }) %>
+                            </select>
+                            <div class="form-text">
+                                Can't find customer? <a href="/customers/add">Register a new customer</a>.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Assigned Branch <span class="text-danger">*</span></label>
+                            <select name="branch_id" class="form-select" required>
+                                <option value="">-- Select Bank Branch --</option>
+                                <% branches.forEach(b => { %>
+                                    <option value="<%= b.branch_id %>">
+                                        <%= b.branch_name %> (<%= b.branch_city %>)
+                                    </option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Account Type <span class="text-danger">*</span></label>
+                            <select name="account_type" class="form-select" required>
+                                <option value="Savings">Savings Account</option>
+                                <option value="Checking">Checking Account</option>
+                                <option value="Fixed Deposit">Fixed Deposit Account</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Initial Opening Deposit (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" step="0.01" min="0" name="initial_deposit" class="form-control" placeholder="5000.00" value="0.00">
+                            </div>
+                            <div class="form-text">Leave as 0.00 for zero-balance opening.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-2 border-top">
+                            <a href="/accounts" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check-circle me-1"></i> Open Account
+                            </button>
+                        </div>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>
